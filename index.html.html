@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hannah_hbeauty</title>
+
+<!-- PWA / Home Screen -->
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="hbeauty">
+<link rel="apple-touch-icon" href="uploads/Hannah Beauty  logo.png">
+<meta name="theme-color" content="#e8b4c8">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<template id="__bundler_thumbnail" data-bg-color="#f5e8ef">
+  <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="400" fill="#f5e8ef"/>
+    <rect x="120" y="60" width="160" height="280" rx="24" fill="#fff" stroke="#e2b8c8" stroke-width="2"/>
+    <rect x="140" y="100" width="120" height="10" rx="5" fill="#e2b8c8"/>
+    <rect x="150" y="120" width="80" height="8" rx="4" fill="#d4a0b5"/>
+    <circle cx="155" cy="160" r="14" fill="#f0d0dc"/>
+    <rect x="178" y="153" width="70" height="7" rx="3" fill="#e2b8c8"/>
+    <rect x="178" y="165" width="50" height="5" rx="2" fill="#edd0da"/>
+    <circle cx="155" cy="198" r="14" fill="#f0d0dc"/>
+    <rect x="178" y="191" width="70" height="7" rx="3" fill="#e2b8c8"/>
+    <rect x="178" y="203" width="50" height="5" rx="2" fill="#edd0da"/>
+    <circle cx="155" cy="236" r="14" fill="#f0d0dc"/>
+    <rect x="178" y="229" width="70" height="7" rx="3" fill="#e2b8c8"/>
+    <rect x="178" y="241" width="50" height="5" rx="2" fill="#edd0da"/>
+    <rect x="130" y="305" width="60" height="22" rx="11" fill="#c97b8c"/>
+    <rect x="210" y="305" width="60" height="22" rx="11" fill="#d4a853"/>
+    <text x="200" y="52" font-family="serif" font-size="16" fill="#c97b8c" text-anchor="middle" letter-spacing="2">hbeauty</text>
+  </svg>
+</template>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: oklch(0.96 0.012 340);
+    font-family: 'DM Sans', sans-serif;
+    overflow: hidden;
+  }
+  .app-wrapper {
+    width: 100%;
+    height: 100%;
+  }
+  #root {
+    width: 100%;
+    height: 100%;
+  }
+  .brand-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    color: oklch(0.55 0.08 40);
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="app-wrapper">
+  <div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ── DESIGN TOKENS ──────────────────────────────────────────────────────────
+const T = /*EDITMODE-BEGIN*/{
+  "pinkLight": "oklch(0.97 0.018 350)",
+  "pink": "oklch(0.92 0.04 350)",
+  "pinkMid": "oklch(0.86 0.065 350)",
+  "pinkDeep": "oklch(0.75 0.1 350)",
+  "gold": "oklch(0.2 0.01 0)",
+  "goldLight": "oklch(0.92 0.01 0)",
+  "goldDeep": "oklch(0.1 0.01 0)",
+  "text": "oklch(0.28 0.02 350)",
+  "textMid": "oklch(0.5 0.04 350)",
+  "textSoft": "oklch(0.68 0.03 350)",
+  "white": "oklch(0.99 0.005 350)",
+  "border": "oklch(0.88 0.035 350)"
+}/*EDITMODE-END*/;
+
+// ── MOCK DATA ───────────────────────────────────────────────────────────────
+const INITIAL_CLIENTS = [];
+
+const UPCOMING = [];
+
+// ── HELPERS ─────────────────────────────────────────────────────────────────
+function Avatar({ initials, size = 40 }) {
+  return (
+    <div style={{
+      width: size, height: size, borderRadius: "50%",
+      background: `linear-gradient(135deg, ${T.pinkMid}, ${T.goldLight})`,
+      display: "flex", alignItems: "center", justifyContent: "center",
+      fontSize: size * 0.32, fontWeight: 500, color: T.goldDeep,
+      fontFamily: "'DM Sans', sans-serif", flexShrink: 0,
+      border: `1.5px solid ${T.gold}`,
+    }}>
+      {initials}
+    </div>
+  );
+}
+
+function GoldDivider() {
+  return <div style={{ height: 1, background: `linear-gradient(90deg, transparent, ${T.gold}, transparent)`, margin: "0 16px" }} />;
+}
+
+function Tag({ children, color }) {
+  return (
+    <span style={{
+      fontSize: 10, fontWeight: 500, letterSpacing: "0.06em",
+      padding: "2px 8px", borderRadius: 20,
+      background: color || T.goldLight,
+      color: T.goldDeep, textTransform: "uppercase"
+    }}>{children}</span>
+  );
+}
+
+// ── ICONS (simple SVG) ──────────────────────────────────────────────────────
+const Icon = {
+  search: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>,
+  clients: () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+  calendar: () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>,
+  back: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m15 18-6-6 6-6"/></svg>,
+  plus: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg>,
+  star: (filled) => <svg width="16" height="16" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+  photo: () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>,
+  pen: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>,
+  trash: () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>,
+  undo: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>,
+  redo: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>,
+  eraser: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m20 20-8.35-8.35M3.54 20.47l3.18-3.18M7.76 16.24 16 8l4 4-8.24 8.24z"/></svg>,
+  circle: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9"/></svg>,
+  arrow: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>,
+  text: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>,
+  upload: () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>,
+  info: () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>,
+  close: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>,
+  check: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>,
+};
+
+// ── DRAWING CANVAS ──────────────────────────────────────────────────────────
+function DrawingCanvas({ imageUrl, onSave, onCancel }) {
+  const canvasRef = useRef(null);
+  const [tool, setTool] = useState("pen");
+  const [color, setColor] = useState("#C97B8C");
+  const [size, setSize] = useState(6);
+  const [history, setHistory] = useState([]);
+  const [drawing, setDrawing] = useState(false);
+  const [startPt, setStartPt] = useState(null);
+  const [textInput, setTextInput] = useState("");
+  const [textPos, setTextPos] = useState(null);
+  const imgRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext("2d");
+    if (imageUrl) {
+      const img = new Image();
+      img.src = imageUrl;
+      img.onload = () => {
+        imgRef.current = img;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setHistory([canvas.toDataURL()]);
+      };
+    } else {
+      ctx.fillStyle = "#f9f0f5";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      setHistory([canvas.toDataURL()]);
+    }
+  }, []);
+
+  function getPos(e) {
+    const canvas = canvasRef.current;
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const src = e.touches ? e.touches[0] : e;
+    return {
+      x: (src.clientX - rect.left) * scaleX,
+      y: (src.clientY - rect.top) * scaleY
+    };
+  }
+
+  function saveHistory() {
+    setHistory(h => [...h, canvasRef.current.toDataURL()]);
+  }
+
+  function undo() {
+    if (history.length <= 1) return;
+    const prev = history[history.length - 2];
+    setHistory(h => h.slice(0, -1));
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext("2d");
+    const img = new Image();
+    img.src = prev;
+    img.onload = () => ctx.drawImage(img, 0, 0);
+  }
+
+  function clear() {
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext("2d");
+    if (imgRef.current) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(imgRef.current, 0, 0, canvas.width, canvas.height);
+    } else {
+      ctx.fillStyle = "#f9f0f5";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    saveHistory();
+  }
+
+  function onDown(e) {
+    e.preventDefault();
+    const pos = getPos(e);
+    if (tool === "text") {
+      setTextPos(pos);
+      return;
+    }
+    setDrawing(true);
+    setStartPt(pos);
+    const ctx = canvasRef.current.getContext("2d");
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
+    ctx.strokeStyle = tool === "eraser" ? "#f9f0f5" : color;
+    ctx.lineWidth = tool === "eraser" ? size * 6 : size;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+  }
+
+  function onMove(e) {
+    e.preventDefault();
+    if (!drawing) return;
+    const pos = getPos(e);
+    const ctx = canvasRef.current.getContext("2d");
+    if (tool === "pen" || tool === "eraser") {
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+  }
+
+  function onUp(e) {
+    e.preventDefault();
+    if (!drawing) return;
+    setDrawing(false);
+    const pos = getPos(e);
+    const ctx = canvasRef.current.getContext("2d");
+    if (tool === "circle") {
+      const rx = Math.abs(pos.x - startPt.x) / 2;
+      const ry = Math.abs(pos.y - startPt.y) / 2;
+      const cx = startPt.x + (pos.x - startPt.x) / 2;
+      const cy = startPt.y + (pos.y - startPt.y) / 2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = color; ctx.lineWidth = size; ctx.stroke();
+    } else if (tool === "arrow") {
+      const dx = pos.x - startPt.x, dy = pos.y - startPt.y;
+      const angle = Math.atan2(dy, dx);
+      ctx.beginPath();
+      ctx.moveTo(startPt.x, startPt.y);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.strokeStyle = color; ctx.lineWidth = size; ctx.stroke();
+      const headLen = 14;
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      ctx.lineTo(pos.x - headLen * Math.cos(angle - 0.4), pos.y - headLen * Math.sin(angle - 0.4));
+      ctx.moveTo(pos.x, pos.y);
+      ctx.lineTo(pos.x - headLen * Math.cos(angle + 0.4), pos.y - headLen * Math.sin(angle + 0.4));
+      ctx.stroke();
+    }
+    saveHistory();
+  }
+
+  function addText() {
+    if (!textInput || !textPos) return;
+    const ctx = canvasRef.current.getContext("2d");
+    ctx.font = `${size * 5 + 10}px 'DM Sans', sans-serif`;
+    ctx.fillStyle = color;
+    ctx.fillText(textInput, textPos.x, textPos.y);
+    setTextInput("");
+    setTextPos(null);
+    saveHistory();
+  }
+
+  const tools = [
+    { id: "pen", icon: Icon.pen },
+    { id: "eraser", icon: Icon.eraser },
+    { id: "circle", icon: Icon.circle },
+    { id: "arrow", icon: Icon.arrow },
+    { id: "text", icon: Icon.text },
+  ];
+
+  const colors = ["#C97B8C", "#D4A853", "#5B6FA6", "#6BAF8A", "#333333", "#FFFFFF"];
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", background: T.white }}>
+      {/* Toolbar */}
+      <div style={{ padding: "8px 12px", display: "flex", alignItems: "center", gap: 8, background: T.pinkLight, borderBottom: `1px solid ${T.border}`, flexWrap: "wrap" }}>
+        {tools.map(t => (
+          <button key={t.id} onClick={() => setTool(t.id)} style={{
+            width: 34, height: 34, borderRadius: 8, border: "none",
+            background: tool === t.id ? T.gold : "transparent",
+            color: tool === t.id ? T.white : T.textMid,
+            display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer"
+          }}>
+            <t.icon />
+          </button>
+        ))}
+        <div style={{ width: 1, height: 24, background: T.border, margin: "0 2px" }} />
+        {colors.map(c => (
+          <button key={c} onClick={() => setColor(c)} style={{
+            width: 22, height: 22, borderRadius: "50%", border: color === c ? `2px solid ${T.goldDeep}` : "2px solid transparent",
+            background: c, cursor: "pointer", outline: "none",
+            boxShadow: c === "#FFFFFF" ? `inset 0 0 0 1px ${T.border}` : "none"
+          }} />
+        ))}
+        <div style={{ width: 1, height: 24, background: T.border, margin: "0 2px" }} />
+        <button onClick={undo} style={{ background: "none", border: "none", color: T.textMid, cursor: "pointer", padding: 4 }}><Icon.undo /></button>
+        <button onClick={clear} style={{ background: "none", border: "none", color: T.textMid, cursor: "pointer", padding: 4, fontSize: 11, fontFamily: "'DM Sans',sans-serif" }}>Clear</button>
+      </div>
+      {/* Size */}
+      <div style={{ padding: "6px 12px", display: "flex", alignItems: "center", gap: 8, background: T.pinkLight, borderBottom: `1px solid ${T.border}` }}>
+        <span style={{ fontSize: 10, color: T.textSoft, fontFamily: "'DM Sans',sans-serif" }}>Size</span>
+        <input type="range" min="1" max="10" value={size} onChange={e => setSize(Number(e.target.value))}
+          style={{ flex: 1, accentColor: T.gold, maxWidth: 100 }} />
+        <span style={{ fontSize: 10, color: T.textSoft, fontFamily: "'DM Sans',sans-serif" }}>{size}</span>
+      </div>
+
+      {/* Canvas */}
+      <div style={{ flex: 1, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: "#f2e8ed" }}>
+        <canvas ref={canvasRef} width={340} height={300}
+          style={{ width: "100%", height: "100%", objectFit: "contain", cursor: tool === "eraser" ? "cell" : "crosshair", touchAction: "none" }}
+          onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp}
+          onTouchStart={onDown} onTouchMove={onMove} onTouchEnd={onUp}
+        />
+      </div>
+
+      {/* Text input */}
+      {tool === "text" && textPos && (
+        <div style={{ padding: "8px 12px", background: T.pinkLight, display: "flex", gap: 8, alignItems: "center", borderTop: `1px solid ${T.border}` }}>
+          <input value={textInput} onChange={e => setTextInput(e.target.value)} placeholder="Type label..." autoFocus
+            style={{ flex: 1, border: `1px solid ${T.border}`, borderRadius: 8, padding: "6px 10px", fontSize: 13, fontFamily: "'DM Sans',sans-serif", background: T.white }} />
+          <button onClick={addText} style={{ background: T.gold, border: "none", borderRadius: 8, padding: "6px 12px", color: T.white, fontSize: 12, cursor: "pointer" }}>Add</button>
+        </div>
+      )}
+
+      {/* Actions */}
+      <div style={{ padding: "10px 16px", display: "flex", gap: 10, borderTop: `1px solid ${T.border}`, background: T.white }}>
+        <button onClick={onCancel} style={{ flex: 1, padding: "10px", borderRadius: 10, border: `1px solid ${T.border}`, background: "transparent", color: T.textMid, fontFamily: "'DM Sans',sans-serif", fontSize: 13, cursor: "pointer" }}>Cancel</button>
+        <button onClick={() => onSave(canvasRef.current.toDataURL())} style={{ flex: 2, padding: "10px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${T.pinkDeep}, ${T.gold})`, color: T.white, fontFamily: "'DM Sans',sans-serif", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>Save Annotation</button>
+      </div>
+    </div>
+  );
+}
+
+// ── PHOTO TAB ───────────────────────────────────────────────────────────────
+function PhotoTab({ client, onUpdate }) {
+  const [annotating, setAnnotating] = useState(null);
+  const fileRef = useRef(null);
+
+  function handleUpload(e) {
+    const files = Array.from(e.target.files);
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const newPhoto = { id: Date.now() + Math.random(), url: ev.target.result, date: new Date().toISOString().split("T")[0], label: file.name.replace(/\.[^/.]+$/, "") };
+        onUpdate({ ...client, photos: [...client.photos, newPhoto] });
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function deletePhoto(id) {
+    onUpdate({ ...client, photos: client.photos.filter(p => p.id !== id) });
+  }
+
+  function saveAnnotation(id, dataUrl) {
+    onUpdate({ ...client, photos: client.photos.map(p => p.id === id ? { ...p, url: dataUrl } : p) });
+    setAnnotating(null);
+  }
+
+  if (annotating !== null) {
+    const photo = client.photos.find(p => p.id === annotating);
+    return <DrawingCanvas imageUrl={photo?.url} onSave={d => saveAnnotation(annotating, d)} onCancel={() => setAnnotating(null)} />;
+  }
+
+  return (
+    <div style={{ padding: "16px", display: "flex", flexDirection: "column", gap: 14 }}>
+      <input ref={fileRef} type="file" accept="image/*" multiple onChange={handleUpload} style={{ display: "none" }} />
+      <button onClick={() => fileRef.current.click()} style={{
+        display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+        padding: "14px", border: `1.5px dashed ${T.pinkDeep}`, borderRadius: 14,
+        background: T.pinkLight, color: T.pinkDeep, fontFamily: "'DM Sans',sans-serif",
+        fontSize: 13, fontWeight: 500, cursor: "pointer"
+      }}>
+        <Icon.upload /> Upload Photos
+      </button>
+
+      {client.photos.length === 0 && (
+        <div style={{ textAlign: "center", padding: "30px 20px", color: T.textSoft, fontSize: 13, fontFamily: "'DM Sans',sans-serif" }}>
+          <div style={{ fontSize: 36, marginBottom: 8 }}>📷</div>
+          No photos yet. Upload your first image above.
+        </div>
+      )}
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+        {client.photos.map(photo => (
+          <div key={photo.id} style={{ borderRadius: 12, overflow: "hidden", border: `1px solid ${T.border}`, position: "relative", background: T.pinkLight }}>
+            <img src={photo.url} alt={photo.label} style={{ width: "100%", height: 110, objectFit: "cover", display: "block" }} />
+            <div style={{ padding: "6px 8px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <span style={{ fontSize: 10, color: T.textMid, fontFamily: "'DM Sans',sans-serif" }}>{photo.date}</span>
+              <div style={{ display: "flex", gap: 4 }}>
+                <button onClick={() => setAnnotating(photo.id)} style={{ background: T.goldLight, border: "none", borderRadius: 6, padding: "3px 6px", cursor: "pointer", color: T.goldDeep }}><Icon.pen /></button>
+                <button onClick={() => deletePhoto(photo.id)} style={{ background: "transparent", border: "none", padding: "3px 6px", cursor: "pointer", color: T.textSoft }}><Icon.trash /></button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Blank annotation canvas */}
+      <div style={{ borderTop: `1px solid ${T.border}`, paddingTop: 14 }}>
+        <p style={{ fontSize: 12, color: T.textSoft, fontFamily: "'DM Sans',sans-serif", marginBottom: 10 }}>Or annotate a blank canvas:</p>
+        <button onClick={() => setAnnotating("blank")} style={{
+          width: "100%", padding: "12px", borderRadius: 12, border: `1px solid ${T.border}`,
+          background: T.white, color: T.textMid, fontFamily: "'DM Sans',sans-serif",
+          fontSize: 13, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8
+        }}>
+          <Icon.pen /> Open Drawing Board
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── CLIENT PROFILE ──────────────────────────────────────────────────────────
+function ClientProfile({ client, onBack, onUpdate, onDelete }) {
+  const [tab, setTab] = useState("info");
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [annotating, setAnnotating] = useState(null);
+  const [showAddTreatment, setShowAddTreatment] = useState(false);
+  const [newTreatment, setNewTreatment] = useState({ service: "", area: "", price: "", followUp: "", notes: "" });
+  const fileRef = useRef(null);
+
+  const tabs = [
+    { id: "info", label: "Info", icon: Icon.info },
+    { id: "history", label: "History", icon: Icon.calendar },
+    { id: "photos", label: "Photos", icon: Icon.photo },
+  ];
+
+  function toggleStar() {
+    onUpdate({ ...client, starred: !client.starred });
+  }
+
+  function addTreatment() {
+    if (!newTreatment.service) return;
+    const t = { ...newTreatment, id: Date.now(), date: new Date().toISOString().split("T")[0], price: Number(newTreatment.price) || 0 };
+    onUpdate({ ...client, treatments: [t, ...client.treatments] });
+    setNewTreatment({ service: "", area: "", price: "", followUp: "", notes: "" });
+    setShowAddTreatment(false);
+  }
+
+  // Handle photo annotation routing
+  const [photoAnnotating, setPhotoAnnotating] = useState(null);
+  function handlePhotoUpdate(updated) { onUpdate(updated); }
+
+  if (photoAnnotating !== null) {
+    const photo = client.photos.find(p => p.id === photoAnnotating);
+    return (
+      <DrawingCanvas
+        imageUrl={photo?.url}
+        onSave={d => {
+          if (photoAnnotating === "blank") {
+            const np = { id: Date.now(), url: d, date: new Date().toISOString().split("T")[0], label: "Annotation" };
+            onUpdate({ ...client, photos: [...client.photos, np] });
+          } else {
+            onUpdate({ ...client, photos: client.photos.map(p => p.id === photoAnnotating ? { ...p, url: d } : p) });
+          }
+          setPhotoAnnotating(null);
+        }}
+        onCancel={() => setPhotoAnnotating(null)}
+      />
+    );
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", background: T.white }}>
+      {/* Header */}
+      <div style={{ background: `linear-gradient(160deg, ${T.pinkLight} 0%, ${T.white} 100%)`, padding: "12px 16px 0", borderBottom: `1px solid ${T.border}` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+          <button onClick={onBack} style={{ background: "none", border: "none", cursor: "pointer", color: T.goldDeep, padding: "4px 0" }}><Icon.back /></button>
+          <Avatar initials={client.avatar} size={44} />
+          <div style={{ flex: 1 }}>
+            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, fontWeight: 500, color: T.text }}>{client.name}</div>
+            <div style={{ fontSize: 11, color: T.textSoft, fontFamily: "'DM Sans',sans-serif" }}>Next: {client.nextAppt || "—"}</div>
+          </div>
+          <button onClick={toggleStar} style={{ background: "none", border: "none", cursor: "pointer", color: client.starred ? T.text : T.textSoft, padding: 4 }}>
+            <Icon.star filled={client.starred} />
+          </button>
+          <button onClick={() => setShowDeleteConfirm(true)} style={{ background: "none", border: "none", cursor: "pointer", color: "oklch(0.55 0.18 25)", padding: 4 }}>
+            <Icon.trash />
+          </button>
+        </div>
+        {/* Tab bar */}
+        <div style={{ display: "flex", gap: 0 }}>
+          {tabs.map(t => (
+            <button key={t.id} onClick={() => setTab(t.id)} style={{
+              flex: 1, padding: "10px 4px", border: "none", background: "none", cursor: "pointer",
+              borderBottom: tab === t.id ? `2px solid ${T.gold}` : "2px solid transparent",
+              color: tab === t.id ? T.goldDeep : T.textSoft,
+              fontFamily: "'DM Sans',sans-serif", fontSize: 12, fontWeight: 500,
+              display: "flex", alignItems: "center", justifyContent: "center", gap: 5,
+              transition: "all 0.2s"
+            }}>
+              <t.icon /> {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Tab Content */}
+      <div style={{ flex: 1, overflowY: "auto" }}>
+        {tab === "info" && (
+          <div style={{ padding: "16px" }}>
+            {[
+              ["Phone", client.phone],
+              ["Email", client.email],
+              ["Date of birth", client.dob],
+              ["Skin type", client.skin],
+              ["Allergies", client.allergies],
+              ["Last visit", client.lastVisit],
+              ["Next appointment", client.nextAppt],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <div style={{ padding: "10px 0", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                  <span style={{ fontSize: 11, color: T.textSoft, fontFamily: "'DM Sans',sans-serif", textTransform: "uppercase", letterSpacing: "0.08em", flexShrink: 0, marginRight: 8 }}>{label}</span>
+                  <span style={{ fontSize: 13, color: T.text, fontFamily: "'DM Sans',sans-serif", textAlign: "right" }}>{value || "—"}</span>
+                </div>
+                <GoldDivider />
+              </div>
+            ))}
+            {client.allergies && client.allergies !== "None" && client.allergies !== "None known" && (
+              <div style={{ marginTop: 14, padding: "10px 12px", borderRadius: 10, background: "oklch(0.97 0.03 30)", border: "1px solid oklch(0.88 0.06 30)" }}>
+                <span style={{ fontSize: 11, color: "oklch(0.55 0.12 30)", fontFamily: "'DM Sans',sans-serif", fontWeight: 500 }}>⚠ Allergy / Sensitivity Alert</span>
+                <p style={{ fontSize: 12, color: "oklch(0.45 0.1 30)", fontFamily: "'DM Sans',sans-serif", marginTop: 4 }}>{client.allergies}</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === "history" && (
+          <div style={{ padding: "16px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+              <span style={{ fontSize: 11, color: T.textSoft, fontFamily: "'DM Sans',sans-serif", textTransform: "uppercase", letterSpacing: "0.08em" }}>{client.treatments.length} treatments</span>
+              <button onClick={() => setShowAddTreatment(true)} style={{
+                display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 20,
+                border: `1px solid ${T.gold}`, background: T.goldLight, color: T.goldDeep,
+                fontFamily: "'DM Sans',sans-serif", fontSize: 11, fontWeight: 500, cursor: "pointer"
+              }}>
+                <Icon.plus /> Add
+              </button>
+            </div>
+
+            {showAddTreatment && (
+              <div style={{ background: T.pinkLight, borderRadius: 12, padding: 14, marginBottom: 14, border: `1px solid ${T.border}` }}>
+                <p style={{ fontSize: 12, fontWeight: 600, fontFamily: "'DM Sans',sans-serif", color: T.text, marginBottom: 10 }}>New Treatment</p>
+                {[
+                  ["service", "Service (e.g. Botox, Lip Filler)"],
+                  ["area", "Area treated"],
+                  ["price", "Price (R)"],
+                  ["followUp", "Follow-up date"],
+                  ["notes", "Notes"],
+                ].map(([field, placeholder]) => (
+                  <input key={field} placeholder={placeholder} value={newTreatment[field]}
+                    onChange={e => setNewTreatment(n => ({ ...n, [field]: e.target.value }))}
+                    style={{ width: "100%", marginBottom: 6, padding: "8px 10px", borderRadius: 8, border: `1px solid ${T.border}`, fontFamily: "'DM Sans',sans-serif", fontSize: 12, background: T.white }} />
+                ))}
+                <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+                  <button onClick={() => setShowAddTreatment(false)} style={{ flex: 1, padding: "8px", borderRadius: 8, border: `1px solid ${T.border}`, background: "transparent", fontFamily: "'DM Sans',sans-serif", fontSize: 12, cursor: "pointer" }}>Cancel</button>
+                  <button onClick={addTreatment} style={{ flex: 2, padding: "8px", borderRadius: 8, border: "none", background: `linear-gradient(135deg, ${T.pinkDeep}, ${T.gold})`, color: T.white, fontFamily: "'DM Sans',sans-serif", fontSize: 12, fontWeight: 500, cursor: "pointer" }}>Save</button>
+                </div>
+              </div>
+            )}
+
+            {client.treatments.map(t => (
+              <div key={t.id} style={{ background: T.pinkLight, borderRadius: 12, padding: 14, marginBottom: 10, border: `1px solid ${T.border}` }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
+                  <div>
+                    <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 16, fontWeight: 500, color: T.text }}>{t.service}</div>
+                    {t.area && <div style={{ fontSize: 11, color: T.textSoft, fontFamily: "'DM Sans',sans-serif" }}>{t.area}</div>}
+                  </div>
+                  <Tag>{t.date}</Tag>
+                </div>
+                {t.notes && <p style={{ fontSize: 12, color: T.textMid, fontFamily: "'DM Sans',sans-serif", marginBottom: 6, lineHeight: 1.5 }}>{t.notes}</p>}
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  {t.price > 0 && <Tag color={T.goldLight}>R{t.price}</Tag>}
+                  {t.followUp && <Tag color={T.pink}>Follow-up: {t.followUp}</Tag>}
+                </div>
+              </div>
+            ))}
+            {client.treatments.length === 0 && (
+              <div style={{ textAlign: "center", padding: "30px 0", color: T.textSoft, fontSize: 13, fontFamily: "'DM Sans',sans-serif" }}>No treatments recorded yet.</div>
+            )}
+          </div>
+        )}
+
+        {tab === "photos" && (
+          <PhotoTabInner client={client} onUpdate={onUpdate} onAnnotate={setPhotoAnnotating} />
+        )}
+      </div>
+      {/* Delete confirmation modal */}
+      {showDeleteConfirm && (
+        <div style={{ position: "absolute", inset: 0, background: "rgba(40,10,20,0.35)", display: "flex", alignItems: "flex-end", zIndex: 200 }}>
+          <div style={{ width: "100%", background: T.white, borderRadius: "20px 20px 0 0", padding: "24px 20px 32px" }}>
+            <div style={{ textAlign: "center", marginBottom: 16 }}>
+              <div style={{ fontSize: 36, marginBottom: 8 }}>🗑️</div>
+              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 500, color: T.text, marginBottom: 6 }}>Delete Client?</div>
+              <p style={{ fontSize: 13, color: T.textMid, fontFamily: "'DM Sans',sans-serif", lineHeight: 1.5 }}>
+                Are you sure you want to delete <strong>{client.name}</strong>?<br/>
+                This will remove all their treatments and photos permanently.
+              </p>
+            </div>
+            <div style={{ display: "flex", gap: 10 }}>
+              <button onClick={() => setShowDeleteConfirm(false)} style={{
+                flex: 1, padding: "13px", borderRadius: 12, border: `1px solid ${T.border}`,
+                background: "transparent", fontFamily: "'DM Sans',sans-serif", fontSize: 14,
+                color: T.textMid, cursor: "pointer"
+              }}>Cancel</button>
+              <button onClick={() => { onDelete(client.id); onBack(); }} style={{
+                flex: 1, padding: "13px", borderRadius: 12, border: "none",
+                background: "oklch(0.55 0.18 25)", fontFamily: "'DM Sans',sans-serif", fontSize: 14,
+                fontWeight: 600, color: "#fff", cursor: "pointer"
+              }}>Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PhotoTabInner({ client, onUpdate, onAnnotate }) {
+  const fileRef = useRef(null);
+
+  function handleUpload(e) {
+    const files = Array.from(e.target.files);
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const np = { id: Date.now() + Math.random(), url: ev.target.result, date: new Date().toISOString().split("T")[0], label: file.name.replace(/\.[^/.]+$/, "") };
+        onUpdate({ ...client, photos: [...client.photos, np] });
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function deletePhoto(id) {
+    onUpdate({ ...client, photos: client.photos.filter(p => p.id !== id) });
+  }
+
+  return (
+    <div style={{ padding: 16 }}>
+      <input ref={fileRef} type="file" accept="image/*" multiple onChange={handleUpload} style={{ display: "none" }} />
+      <button onClick={() => fileRef.current.click()} style={{
+        width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+        padding: "14px", border: `1.5px dashed ${T.pinkDeep}`, borderRadius: 14,
+        background: T.pinkLight, color: T.pinkDeep, fontFamily: "'DM Sans',sans-serif",
+        fontSize: 13, fontWeight: 500, cursor: "pointer", marginBottom: 14
+      }}>
+        <Icon.upload /> Upload Photos
+      </button>
+
+      {client.photos.length === 0 && (
+        <div style={{ textAlign: "center", padding: "30px 20px", color: T.textSoft, fontSize: 13, fontFamily: "'DM Sans',sans-serif" }}>
+          <div style={{ fontSize: 32, marginBottom: 8 }}>📷</div>
+          No photos yet.
+        </div>
+      )}
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+        {client.photos.map(photo => (
+          <div key={photo.id} style={{ borderRadius: 12, overflow: "hidden", border: `1px solid ${T.border}`, background: T.pinkLight }}>
+            <img src={photo.url} alt={photo.label} style={{ width: "100%", height: 100, objectFit: "cover", display: "block" }} />
+            <div style={{ padding: "6px 8px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <span style={{ fontSize: 10, color: T.textMid, fontFamily: "'DM Sans',sans-serif" }}>{photo.date}</span>
+              <div style={{ display: "flex", gap: 4 }}>
+                <button onClick={() => onAnnotate(photo.id)} style={{ background: T.goldLight, border: "none", borderRadius: 6, padding: "3px 6px", cursor: "pointer", color: T.goldDeep }}><Icon.pen /></button>
+                <button onClick={() => deletePhoto(photo.id)} style={{ background: "transparent", border: "none", padding: "3px 6px", cursor: "pointer", color: T.textSoft }}><Icon.trash /></button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ borderTop: `1px solid ${T.border}`, paddingTop: 14, marginTop: 14 }}>
+        <p style={{ fontSize: 12, color: T.textSoft, fontFamily: "'DM Sans',sans-serif", marginBottom: 10 }}>Or annotate a blank canvas:</p>
+        <button onClick={() => onAnnotate("blank")} style={{
+          width: "100%", padding: "12px", borderRadius: 12, border: `1px solid ${T.border}`,
+          background: T.white, color: T.textMid, fontFamily: "'DM Sans',sans-serif",
+          fontSize: 13, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8
+        }}>
+          <Icon.pen /> Open Drawing Board
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── NOTIFICATION SYSTEM ─────────────────────────────────────────────────────
+function useNotifications(appointments) {
+  useEffect(() => {
+    if (!("Notification" in window)) return;
+
+    async function requestAndNotify() {
+      let permission = Notification.permission;
+      if (permission === "default") {
+        permission = await Notification.requestPermission();
+      }
+      if (permission !== "granted") return;
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      appointments.forEach(a => {
+        const apptDate = new Date(a.date);
+        apptDate.setHours(0, 0, 0, 0);
+        const diff = Math.round((apptDate - today) / (1000 * 60 * 60 * 24));
+
+        let message = null;
+        if (diff === 0) message = `Today at ${a.time} — ${a.clientName} (${a.service})`;
+        if (diff === 1) message = `Tomorrow at ${a.time} — ${a.clientName} (${a.service})`;
+        if (diff === 2) message = `In 2 days — ${a.clientName} (${a.service}) on ${a.date}`;
+
+        if (message) {
+          // Delay slightly so they don't all fire at once
+          setTimeout(() => {
+            new Notification("Hannah Beauty 🌸", {
+              body: message,
+              icon: "uploads/Hannah Beauty  logo.png",
+              badge: "uploads/Hannah Beauty  logo.png",
+              tag: `appt-${a.id}`,
+            });
+          }, 1000 + Math.random() * 2000);
+        }
+      });
+    }
+
+    requestAndNotify();
+  }, []);
+}
+
+
+function NotificationBell({ appointments }) {
+  const [open, setOpen] = useState(false);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const upcoming = appointments.filter(a => {
+    const d = new Date(a.date);
+    const diff = (d - today) / (1000 * 60 * 60 * 24);
+    return diff >= 0 && diff <= 7;
+  }).sort((a, b) => new Date(a.date) - new Date(b.date));
+
+  function daysUntil(dateStr) {
+    const d = new Date(dateStr);
+    const diff = Math.round((d - today) / (1000 * 60 * 60 * 24));
+    if (diff === 0) return "Today";
+    if (diff === 1) return "Tomorrow";
+    return `In ${diff} days`;
+  }
+
+  function urgencyColor(dateStr) {
+    const d = new Date(dateStr);
+    const diff = Math.round((d - today) / (1000 * 60 * 60 * 24));
+    if (diff === 0) return { bg: "oklch(0.95 0.06 25)", border: "oklch(0.80 0.12 25)", dot: "oklch(0.60 0.18 25)" };
+    if (diff <= 2) return { bg: "oklch(0.96 0.04 60)", border: "oklch(0.85 0.09 60)", dot: "oklch(0.65 0.14 60)" };
+    return { bg: T.pinkLight, border: T.border, dot: T.pinkDeep };
+  }
+
+  return (
+    <div style={{ position: "relative" }}>
+      <button onClick={() => setOpen(o => !o)} style={{
+        position: "relative", background: "none", border: "none", cursor: "pointer",
+        padding: 4, color: T.text, display: "flex", alignItems: "center", justifyContent: "center"
+      }}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        {upcoming.length > 0 && (
+          <div style={{
+            position: "absolute", top: 0, right: 0,
+            width: 16, height: 16, borderRadius: "50%",
+            background: "oklch(0.60 0.18 25)", color: "#fff",
+            fontSize: 9, fontWeight: 700, fontFamily: "'DM Sans',sans-serif",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            border: `1.5px solid ${T.white}`
+          }}>{upcoming.length}</div>
+        )}
+      </button>
+
+      {open && (
+        <div style={{
+          position: "absolute", top: 36, right: 0, width: 280, zIndex: 200,
+          background: T.white, borderRadius: 16, boxShadow: "0 8px 32px rgba(0,0,0,0.14)",
+          border: `1px solid ${T.border}`, overflow: "hidden"
+        }}>
+          <div style={{ padding: "12px 16px 10px", borderBottom: `1px solid ${T.border}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 17, fontWeight: 500, color: T.text }}>Upcoming (7 days)</span>
+            <button onClick={() => setOpen(false)} style={{ background: "none", border: "none", cursor: "pointer", color: T.textSoft, padding: 2 }}><Icon.close /></button>
+          </div>
+          {upcoming.length === 0 ? (
+            <div style={{ padding: "20px 16px", textAlign: "center", color: T.textSoft, fontFamily: "'DM Sans',sans-serif", fontSize: 13 }}>No appointments in the next 7 days 🌸</div>
+          ) : (
+            <div style={{ maxHeight: 320, overflowY: "auto" }}>
+              {upcoming.map(a => {
+                const uc = urgencyColor(a.date);
+                return (
+                  <div key={a.id} style={{ margin: "8px 10px", borderRadius: 10, padding: "10px 12px", background: uc.bg, border: `1px solid ${uc.border}`, display: "flex", gap: 10, alignItems: "flex-start" }}>
+                    <div style={{ width: 8, height: 8, borderRadius: "50%", background: uc.dot, marginTop: 4, flexShrink: 0 }} />
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 12, fontWeight: 600, color: T.text, fontFamily: "'DM Sans',sans-serif" }}>{a.clientName}</div>
+                      <div style={{ fontSize: 11, color: T.textMid, fontFamily: "'DM Sans',sans-serif" }}>{a.service}</div>
+                      <div style={{ fontSize: 10, color: T.textSoft, fontFamily: "'DM Sans',sans-serif", marginTop: 2 }}>{a.date} at {a.time}</div>
+                    </div>
+                    <div style={{ fontSize: 10, fontWeight: 600, color: uc.dot, fontFamily: "'DM Sans',sans-serif", flexShrink: 0 }}>{daysUntil(a.date)}</div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+function CalendarScreen({ appointments }) {
+  const today = new Date();
+  const [month, setMonth] = useState(today.getMonth());
+  const [year, setYear] = useState(today.getFullYear());
+
+  const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+  function daysInMonth(m, y) { return new Date(y, m + 1, 0).getDate(); }
+  function firstDay(m, y) { return new Date(y, m, 1).getDay(); }
+
+  const apptDates = new Set(appointments.map(a => a.date));
+
+  const days = daysInMonth(month, year);
+  const offset = firstDay(month, year);
+  const cells = [];
+  for (let i = 0; i < offset; i++) cells.push(null);
+  for (let d = 1; d <= days; d++) cells.push(d);
+
+  const selectedDate = `${year}-${String(month + 1).padStart(2, "0")}`;
+  const monthAppts = appointments.filter(a => a.date.startsWith(selectedDate));
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+      {/* Month nav */}
+      <div style={{ padding: "16px 16px 12px", background: `linear-gradient(160deg, ${T.pinkLight}, ${T.white})`, borderBottom: `1px solid ${T.border}` }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+          <button onClick={() => { if (month === 0) { setMonth(11); setYear(y => y - 1); } else setMonth(m => m - 1); }}
+            style={{ background: "none", border: "none", cursor: "pointer", color: T.goldDeep, padding: 4 }}>
+            <Icon.back />
+          </button>
+          <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, fontWeight: 500, color: T.text }}>{monthNames[month]} {year}</span>
+          <button onClick={() => { if (month === 11) { setMonth(0); setYear(y => y + 1); } else setMonth(m => m + 1); }}
+            style={{ background: "none", border: "none", cursor: "pointer", color: T.goldDeep, padding: 4, transform: "rotate(180deg)" }}>
+            <Icon.back />
+          </button>
+        </div>
+        {/* Day headers */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", marginBottom: 6 }}>
+          {["S","M","T","W","T","F","S"].map((d, i) => (
+            <div key={i} style={{ textAlign: "center", fontSize: 10, color: T.textSoft, fontFamily: "'DM Sans',sans-serif", fontWeight: 500 }}>{d}</div>
+          ))}
+        </div>
+        {/* Days grid */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "2px 0" }}>
+          {cells.map((d, i) => {
+            if (!d) return <div key={i} />;
+            const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+            const hasAppt = apptDates.has(dateStr);
+            const isToday = today.getDate() === d && today.getMonth() === month && today.getFullYear() === year;
+            return (
+              <div key={i} style={{ textAlign: "center", padding: "5px 0", position: "relative" }}>
+                <div style={{
+                  display: "inline-flex", alignItems: "center", justifyContent: "center",
+                  width: 28, height: 28, borderRadius: "50%",
+                  background: isToday ? `linear-gradient(135deg, ${T.pinkDeep}, ${T.gold})` : "transparent",
+                  color: isToday ? T.white : T.text,
+                  fontSize: 12, fontFamily: "'DM Sans',sans-serif", fontWeight: isToday ? 600 : 400
+                }}>{d}</div>
+                {hasAppt && <div style={{ width: 4, height: 4, borderRadius: "50%", background: T.gold, margin: "1px auto 0" }} />}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Appointments list */}
+      <div style={{ flex: 1, overflowY: "auto", padding: 16 }}>
+        <p style={{ fontSize: 11, color: T.textSoft, fontFamily: "'DM Sans',sans-serif", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
+          {monthNames[month]} — {monthAppts.length} appointment{monthAppts.length !== 1 ? "s" : ""}
+        </p>
+        {monthAppts.length === 0 && (
+          <div style={{ textAlign: "center", padding: "30px 0", color: T.textSoft, fontSize: 13, fontFamily: "'DM Sans',sans-serif" }}>No appointments this month.</div>
+        )}
+        {monthAppts.map(a => (
+          <div key={a.id} style={{ background: T.pinkLight, borderRadius: 12, padding: 14, marginBottom: 10, border: `1px solid ${T.border}`, display: "flex", gap: 12, alignItems: "center" }}>
+            <div style={{ textAlign: "center", minWidth: 38 }}>
+              <div style={{ fontSize: 18, fontWeight: 600, color: T.goldDeep, fontFamily: "'Cormorant Garamond', serif" }}>{a.date.split("-")[2]}</div>
+              <div style={{ fontSize: 10, color: T.textSoft, fontFamily: "'DM Sans',sans-serif" }}>{a.time}</div>
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 13, fontWeight: 500, color: T.text }}>{a.clientName}</div>
+              <div style={{ fontSize: 11, color: T.textSoft, fontFamily: "'DM Sans',sans-serif" }}>{a.service}</div>
+            </div>
+            {a.price > 0 && <Tag color={T.goldLight}>R{a.price}</Tag>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── CLIENT LIST ─────────────────────────────────────────────────────────────
+function ClientList({ clients, onSelect, onAdd, appointments }) {
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all");
+
+  const filtered = clients
+    .filter(c => {
+      const q = search.toLowerCase();
+      if (!q) return true;
+      return c.name.toLowerCase().includes(q) || c.phone.includes(q) || c.email.toLowerCase().includes(q);
+    })
+    .filter(c => filter === "starred" ? c.starred : true)
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+      {/* Header */}
+      <div style={{ padding: "16px 16px 12px", background: `linear-gradient(160deg, ${T.pinkLight}, ${T.white})`, borderBottom: `1px solid ${T.border}` }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <img src="uploads/Hannah Beauty  logo.png" alt="Hannah Beauty" style={{ height: 44, width: 44, objectFit: "contain", display: "block", mixBlendMode: "multiply", background: "transparent" }} />
+            <div>
+              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, fontWeight: 600, color: T.text, letterSpacing: "0.12em", lineHeight: 1.1 }}>HANNAH</div>
+              <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 10, fontWeight: 400, color: T.textMid, letterSpacing: "0.22em" }}>BEAUTY</div>
+              <div style={{ fontSize: 10, color: T.textSoft, fontFamily: "'DM Sans',sans-serif", marginTop: 2 }}>{clients.length} clients</div>
+            </div>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <NotificationBell appointments={appointments} />
+            <button onClick={onAdd} style={{
+              width: 36, height: 36, borderRadius: "50%", border: "none",
+              background: T.pinkMid,
+              color: T.text, display: "flex", alignItems: "center", justifyContent: "center",
+              cursor: "pointer", boxShadow: `0 4px 14px ${T.pinkMid}`
+            }}>
+              <Icon.plus />
+            </button>
+          </div>
+        </div>
+        {/* Search */}
+        <div style={{ position: "relative", marginBottom: 10 }}>
+          <div style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: T.textSoft }}>
+            <Icon.search />
+          </div>
+          <input
+            value={search} onChange={e => setSearch(e.target.value)}
+            placeholder="Search clients…"
+            style={{
+              width: "100%", padding: "10px 12px 10px 36px",
+              border: `1px solid ${T.border}`, borderRadius: 12,
+              fontFamily: "'DM Sans',sans-serif", fontSize: 13,
+              background: T.white, color: T.text,
+              outline: "none",
+            }}
+          />
+        </div>
+        {/* Filter chips */}
+        <div style={{ display: "flex", gap: 8 }}>
+          {[["all", "All"], ["starred", "★ Favourites"]].map(([val, label]) => (
+            <button key={val} onClick={() => setFilter(val)} style={{
+              padding: "5px 14px", borderRadius: 20,
+              border: `1px solid ${filter === val ? T.text : T.border}`,
+              background: filter === val ? "#f0f0f0" : "transparent",
+              color: T.text,
+              fontFamily: "'DM Sans',sans-serif", fontSize: 11, fontWeight: filter === val ? 600 : 400,
+              cursor: "pointer"
+            }}>{label}</button>
+          ))}
+        </div>
+      </div>
+
+      {/* List */}
+      <div style={{ flex: 1, overflowY: "auto" }}>
+        {filtered.length === 0 && (
+          <div style={{ textAlign: "center", padding: "40px 20px", color: T.textSoft, fontSize: 13, fontFamily: "'DM Sans',sans-serif" }}>
+            {search ? `No clients matching "${search}"` : "No clients yet."}
+          </div>
+        )}
+        {filtered.map((client, i) => (
+          <div key={client.id}>
+            <button onClick={() => onSelect(client)} style={{
+              width: "100%", padding: "12px 16px", background: "none", border: "none",
+              display: "flex", alignItems: "center", gap: 12, cursor: "pointer",
+              textAlign: "left"
+            }}>
+              <Avatar initials={client.avatar} size={42} />
+              <div style={{ flex: 1 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 14, fontWeight: 500, color: T.text }}>{client.name}</span>
+                  {client.starred && <span style={{ color: T.text, fontSize: 12 }}>★</span>}
+                </div>
+                <div style={{ fontSize: 11, color: T.textSoft, fontFamily: "'DM Sans',sans-serif" }}>{client.phone}</div>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                {client.nextAppt && <div style={{ fontSize: 10, color: T.goldDeep, fontFamily: "'DM Sans',sans-serif", fontWeight: 500 }}>Next: {client.nextAppt}</div>}
+                <div style={{ fontSize: 10, color: T.textSoft, fontFamily: "'DM Sans',sans-serif" }}>{client.treatments.length} treatments</div>
+              </div>
+            </button>
+            {i < filtered.length - 1 && <GoldDivider />}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── ADD CLIENT MODAL ────────────────────────────────────────────────────────
+function AddClientModal({ onClose, onSave }) {
+  const [form, setForm] = useState({ name: "", phone: "", email: "", dob: "", skin: "", allergies: "", lastVisit: "", nextAppt: "" });
+  const [firstTreatment, setFirstTreatment] = useState({ service: "", area: "", price: "", notes: "" });
+  function set(k, v) { setForm(f => ({ ...f, [k]: v })); }
+
+  function save() {
+    if (!form.name) return;
+    const initials = form.name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+    const treatments = firstTreatment.service ? [{
+      id: Date.now(), date: form.lastVisit || new Date().toISOString().split("T")[0],
+      service: firstTreatment.service, area: firstTreatment.area,
+      price: Number(firstTreatment.price) || 0, followUp: form.nextAppt, notes: firstTreatment.notes
+    }] : [];
+    onSave({ ...form, id: Date.now(), avatar: initials, starred: false, treatments, photos: [] });
+  }
+
+  return (
+    <div style={{ position: "absolute", inset: 0, background: "rgba(60,20,30,0.3)", display: "flex", alignItems: "flex-end", zIndex: 100, borderRadius: 44 }}>
+      <div style={{ width: "100%", background: T.white, borderRadius: "20px 20px 0 0", padding: 20, maxHeight: "85%", overflowY: "auto" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
+          <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 500, color: T.text }}>New Client</span>
+          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: T.textSoft }}><Icon.close /></button>
+        </div>
+        {[
+          ["name", "Full name *", "text"],
+          ["phone", "Phone number", "tel"],
+          ["email", "Email address", "email"],
+          ["dob", "Date of birth", "date"],
+          ["skin", "Skin type", "text"],
+          ["allergies", "Allergies / sensitivities", "text"],
+        ].map(([field, label, type]) => (
+          <div key={field} style={{ marginBottom: 12 }}>
+            <label style={{ fontSize: 11, color: T.textSoft, fontFamily: "'DM Sans',sans-serif", textTransform: "uppercase", letterSpacing: "0.06em", display: "block", marginBottom: 4 }}>{label}</label>
+            <input type={type} value={form[field]} onChange={e => set(field, e.target.value)}
+              style={{ width: "100%", padding: "10px 12px", border: `1px solid ${T.border}`, borderRadius: 10, fontFamily: "'DM Sans',sans-serif", fontSize: 13, background: T.pinkLight, outline: "none" }} />
+          </div>
+        ))}
+
+        {/* Appointment info */}
+        <div style={{ margin: "4px 0 12px", height: 1, background: `linear-gradient(90deg, transparent, ${T.pinkDeep}, transparent)` }} />
+        <p style={{ fontSize: 11, color: T.textSoft, fontFamily: "'DM Sans',sans-serif", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>Appointments</p>
+
+        {[
+          ["lastVisit", "Last visit date", "date"],
+          ["nextAppt", "Next appointment date", "date"],
+        ].map(([field, label, type]) => (
+          <div key={field} style={{ marginBottom: 12 }}>
+            <label style={{ fontSize: 11, color: T.textSoft, fontFamily: "'DM Sans',sans-serif", textTransform: "uppercase", letterSpacing: "0.06em", display: "block", marginBottom: 4 }}>{label}</label>
+            <input type={type} value={form[field]} onChange={e => set(field, e.target.value)}
+              style={{ width: "100%", padding: "10px 12px", border: `1px solid ${T.border}`, borderRadius: 10, fontFamily: "'DM Sans',sans-serif", fontSize: 13, background: T.pinkLight, outline: "none" }} />
+          </div>
+        ))}
+
+        {/* First treatment */}
+        <div style={{ margin: "4px 0 12px", height: 1, background: `linear-gradient(90deg, transparent, ${T.pinkDeep}, transparent)` }} />
+        <p style={{ fontSize: 11, color: T.textSoft, fontFamily: "'DM Sans',sans-serif", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>First Treatment (optional)</p>
+        {[
+          ["service", "Service (e.g. Lip Filler, Botox)"],
+          ["area", "Area treated"],
+          ["price", "Price (R)"],
+          ["notes", "Notes"],
+        ].map(([field, placeholder]) => (
+          <div key={field} style={{ marginBottom: 10 }}>
+            <label style={{ fontSize: 11, color: T.textSoft, fontFamily: "'DM Sans',sans-serif", textTransform: "uppercase", letterSpacing: "0.06em", display: "block", marginBottom: 4 }}>{placeholder}</label>
+            <input value={firstTreatment[field]} onChange={e => setFirstTreatment(f => ({ ...f, [field]: e.target.value }))}
+              style={{ width: "100%", padding: "10px 12px", border: `1px solid ${T.border}`, borderRadius: 10, fontFamily: "'DM Sans',sans-serif", fontSize: 13, background: T.pinkLight, outline: "none" }} />
+          </div>
+        ))}
+        <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
+          <button onClick={onClose} style={{ flex: 1, padding: "12px", borderRadius: 12, border: `1px solid ${T.border}`, background: "transparent", fontFamily: "'DM Sans',sans-serif", fontSize: 13, cursor: "pointer", color: T.textMid }}>Cancel</button>
+          <button onClick={save} style={{ flex: 2, padding: "12px", borderRadius: 12, border: "none", background: `linear-gradient(135deg, ${T.pinkDeep}, ${T.gold})`, color: T.white, fontFamily: "'DM Sans',sans-serif", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>Save Client</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── MAIN APP ────────────────────────────────────────────────────────────────
+function App() {
+  const [screen, setScreen] = useState("clients");
+  const [clients, setClients] = useState(INITIAL_CLIENTS);
+  const [selectedClient, setSelectedClient] = useState(null);
+  const [showAddClient, setShowAddClient] = useState(false);
+  const [appointments, setAppointments] = useState(UPCOMING);
+
+  // Request notification permission + fire alerts on open
+  useNotifications(appointments);
+
+  function updateClient(updated) {
+    setClients(cs => cs.map(c => c.id === updated.id ? updated : c));
+    if (selectedClient?.id === updated.id) setSelectedClient(updated);
+  }
+
+  function deleteClient(id) {
+    setClients(cs => cs.filter(c => c.id !== id));
+    setSelectedClient(null);
+  }
+
+  function addClient(client) {
+    setClients(cs => [...cs, client]);
+    setShowAddClient(false);
+  }
+
+  const navTabs = [
+    { id: "clients", icon: Icon.clients, label: "Clients" },
+    { id: "calendar", icon: Icon.calendar, label: "Calendar" },
+  ];
+
+  return (
+    <div style={{ position: "relative", width: "100%", height: "100vh", display: "flex", flexDirection: "column", background: T.white, overflow: "hidden" }}>
+      {/* Screen */}
+      <div style={{ flex: 1, overflow: "hidden", position: "relative" }}>
+        {selectedClient ? (
+          <ClientProfile
+            client={selectedClient}
+            onBack={() => setSelectedClient(null)}
+            onUpdate={updateClient}
+            onDelete={deleteClient}
+          />
+        ) : screen === "clients" ? (
+          <ClientList
+            clients={clients}
+            onSelect={c => { setSelectedClient(c); }}
+            onAdd={() => setShowAddClient(true)}
+            appointments={appointments}
+          />
+        ) : (
+          <CalendarScreen appointments={appointments} />
+        )}
+      </div>
+
+      {/* Bottom nav */}
+      {!selectedClient && (
+        <div style={{ borderTop: `1px solid ${T.border}`, background: T.white, display: "flex", paddingBottom: 4 }}>
+          {navTabs.map(t => (
+            <button key={t.id} onClick={() => setScreen(t.id)} style={{
+              flex: 1, padding: "10px 4px 6px", background: "none", border: "none", cursor: "pointer",
+              color: screen === t.id ? T.goldDeep : T.textSoft,
+              fontFamily: "'DM Sans',sans-serif", fontSize: 10, fontWeight: 500,
+              display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
+              transition: "color 0.2s"
+            }}>
+              <t.icon />
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Add client modal */}
+      {showAddClient && <AddClientModal onClose={() => setShowAddClient(false)} onSave={addClient} />}
+    </div>
+  );
+}
+
+// ── TWEAKS ──────────────────────────────────────────────────────────────────
+function AppWithTweaks() {
+  const { tweaks, setTweak } = useTweaks({
+    pinkAccent: T.pinkDeep,
+    goldAccent: T.gold,
+    roundedCards: true,
+    fontStyle: "Cormorant"
+  });
+
+  return (
+    <>
+      <App />
+      <TweaksPanel>
+        <TweakSection title="Brand Colors">
+          <TweakColor label="Pink accent" id="pinkAccent" />
+          <TweakColor label="Gold accent" id="goldAccent" />
+        </TweakSection>
+        <TweakSection title="Style">
+          <TweakToggle label="Rounded cards" id="roundedCards" />
+          <TweakSelect label="Heading font" id="fontStyle" options={["Cormorant", "Garamond", "Playfair Display", "DM Serif Display"]} />
+        </TweakSection>
+      </TweaksPanel>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<AppWithTweaks />);
+</script>
+</body>
+</html>
